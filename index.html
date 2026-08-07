@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>美強光廣告科技｜美強光 AI 數位系統 — 提案</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231a1a1a'/%3E%3Cpath d='M37 8 L20 36 L32 36 L28 56 L46 30 L34 30 Z' fill='%23ffce00'/%3E%3C/svg%3E">
+<meta name="description" content="美強光 AI 數位系統提案 — 以 AI 客服、AI 收稿、即時報價、客戶記憶、自動工單與公司知識後台，減少客戶來回溝通時間，並減輕員工交接與培訓負擔。八週整合交付。萊乾資訊 LaiQuan。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fffbec; --bg-alt:#ffffff; --bg-tint:#fff6d6;
+    --ink:#1a1a1a; --ink-2:#000000; --ink-soft:#2e2a1c;
+    --gray:#6b6357; --gray2:#9c9384; --line:rgba(26,26,26,.11);
+    --yellow:#ffce00; --yellow-soft:#ffe680; --yellow-wash:#fff6d6;
+    --ok:#15803d;
+    --sans:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Segoe UI",sans-serif;
+    --display:"Baloo 2","Noto Sans TC",-apple-system,"PingFang TC",sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --maxw:940px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-snap-type:y mandatory;scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{font-family:var(--sans);color:var(--ink);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+  a{color:inherit;text-decoration:none;}
+
+  /* progress + header */
+  .progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:80;background:transparent;pointer-events:none;}
+  .progress i{display:block;height:100%;width:0;background:var(--ink);transition:width .5s var(--ease);}
+  @media(max-width:640px){.progress{height:4px;}}
+  .topbar{position:fixed;inset:0 0 auto 0;z-index:70;display:flex;align-items:center;justify-content:space-between;
+    padding:13px clamp(18px,4vw,44px);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    background:rgba(255,251,236,.8);border-bottom:1.5px solid var(--ink);}
+  .topbar .brand{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700;letter-spacing:.01em;font-family:var(--display);}
+  .topbar .brand .mk{height:26px;width:26px;border-radius:8px;background:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;}
+  .topbar .brand .mk svg{width:16px;height:16px;display:block;}
+  .topbar .brand .co{color:var(--gray);font-weight:500;}
+  .topbar .links{display:flex;gap:20px;font-size:13.5px;font-weight:600;color:var(--gray);}
+  .topbar .links a{transition:color .2s;}
+  .topbar .links a:hover{color:var(--ink);}
+  @media(max-width:640px){.topbar .links{display:none;}}
+
+  /* dot nav */
+  .nav{position:fixed;top:50%;right:max(14px,2vw);transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:13px;align-items:flex-end;}
+  .nav button{position:relative;display:flex;align-items:center;cursor:pointer;background:none;border:0;padding:3px 0 3px 8px;}
+  .nav button::after{content:"";width:8px;height:8px;border-radius:999px;border:1.5px solid rgba(26,26,26,.32);background:transparent;
+    transition:transform .35s var(--ease),background .35s,border-color .35s;}
+  .nav button[data-active="true"]::after{background:var(--ink);border-color:var(--ink);transform:scale(1.6);}
+  .nav .lbl{margin-right:11px;font-size:12px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.9);backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);border:1.5px solid var(--ink);border-radius:999px;padding:3px 11px;white-space:nowrap;
+    opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:2px 3px 0 rgba(26,26,26,.16);}
+  .nav button:hover .lbl,.nav button:focus-visible .lbl{opacity:1;transform:none;}
+  @media(max-width:820px){.nav{display:none;}}
+
+  /* slides */
+  .slide{min-height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;text-align:center;padding:110px clamp(22px,5vw,40px) 84px;position:relative;}
+  .slide.alt{background:var(--bg-alt);}
+  .slide.tint{background:var(--bg-tint);}
+  .slide.punch{background:var(--yellow);}
+  .inner{width:100%;max-width:var(--maxw);}
+  .wide{max-width:1120px;}
+
+  .eyebrow{display:inline-block;font-size:12.5px;font-weight:700;color:var(--yellow);background:var(--ink);
+    letter-spacing:.02em;padding:6px 15px;border-radius:999px;margin-bottom:20px;}
+  h1{font-family:var(--display);font-size:clamp(40px,7.4vw,88px);font-weight:800;letter-spacing:-.01em;line-height:1.02;text-wrap:balance;}
+  h2{font-family:var(--display);font-size:clamp(31px,4.9vw,60px);font-weight:800;letter-spacing:-.005em;line-height:1.08;text-wrap:balance;}
+  .lead{font-size:clamp(17px,2.3vw,23px);font-weight:400;color:var(--gray);line-height:1.55;max-width:720px;margin:22px auto 0;letter-spacing:.005em;}
+  .fine{font-size:13.5px;color:var(--gray2);margin-top:16px;letter-spacing:.02em;font-weight:500;}
+  .stat{font-family:var(--display);font-size:clamp(84px,17vw,208px);font-weight:800;letter-spacing:-.02em;line-height:.9;color:var(--ink);}
+  .stat-cap{font-size:clamp(16px,2vw,20px);color:var(--gray);margin-top:6px;}
+
+  .punch .lead{color:var(--ink-soft);}
+  .punch .fine{color:#5c5322;}
+
+  .cta{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;font-size:16px;font-weight:700;
+    padding:14px 28px;border-radius:980px;font-family:var(--display);
+    transition:transform .22s var(--ease),box-shadow .22s;margin-top:8px;box-shadow:3px 4px 0 rgba(26,26,26,.18);}
+  .cta:hover{transform:translate(-1px,-2px);box-shadow:5px 7px 0 rgba(26,26,26,.22);}
+  .cta.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:3px 4px 0 rgba(26,26,26,.14);}
+  .cta.ghost:hover{background:rgba(26,26,26,.05);}
+  .linkrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:34px;}
+
+  .scrollhint{position:absolute;bottom:34px;left:0;right:0;margin:0 auto;width:max-content;color:var(--ink-soft);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:7px;}
+  .scrollhint .chev{width:16px;height:16px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:rotate(45deg);animation:bob 1.8s var(--ease) infinite;}
+  @keyframes bob{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.85}50%{transform:rotate(45deg) translate(3px,3px);opacity:.35}}
+
+  /* feature grid */
+  .grid{display:grid;gap:clamp(16px,2.4vw,26px);margin-top:44px;text-align:left;}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:820px){.g4,.g3{grid-template-columns:1fr 1fr;}.g2{grid-template-columns:1fr;}}
+  @media(max-width:520px){.g4,.g3{grid-template-columns:1fr;}}
+  .cell .k{font-family:var(--display);font-size:clamp(17px,2vw,20px);font-weight:700;color:var(--ink);margin-bottom:7px;}
+  .cell .d{font-size:14.5px;color:var(--gray);line-height:1.6;}
+  .cell .num{display:inline-block;font-family:var(--display);font-size:14px;font-weight:800;color:var(--ink);background:var(--yellow);
+    padding:2px 10px;border-radius:8px;margin-bottom:13px;border:1.5px solid var(--ink);}
+
+  /* spotlight (mockup + text) */
+  .pv-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,56px);align-items:center;text-align:left;}
+  @media(max-width:820px){.pv-wrap{grid-template-columns:1fr;}}
+  .pv-side .why{list-style:none;display:flex;flex-direction:column;gap:13px;margin:20px 0 26px;}
+  .pv-side .why li{font-size:15.5px;color:var(--ink);padding-left:26px;position:relative;line-height:1.5;font-weight:500;}
+  .pv-side .why li::before{content:"";position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:4px;background:var(--yellow);border:1.5px solid var(--ink);}
+
+  /* device frame */
+  .device{border-radius:20px;overflow:hidden;background:#fff;border:2px solid var(--ink);box-shadow:8px 10px 0 rgba(26,26,26,.14);}
+  .dev-head{height:34px;background:var(--ink);display:flex;align-items:center;gap:7px;padding:0 14px;}
+  .dev-head .d{width:11px;height:11px;border-radius:999px;background:var(--yellow);}
+  .dev-head .t{font-size:11px;color:rgba(255,255,255,.75);margin-left:6px;font-weight:500;}
+  .dev-body{padding:16px;background:#fffdf5;}
+
+  /* chat mockup */
+  .bub{max-width:88%;padding:10px 13px;border-radius:13px;font-size:12.5px;line-height:1.55;margin-bottom:9px;}
+  .bub.me{margin-left:auto;background:var(--ink);color:#fff;border-bottom-right-radius:4px;}
+  .bub.err{background:#fff4f4;border:1px solid #fbd0d0;color:#7f1d1d;border-bottom-left-radius:4px;}
+  .bub.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;border-bottom-left-radius:4px;}
+  .bub .fn{font-family:var(--mono);font-size:11px;word-break:break-all;}
+
+  /* work-order mockup */
+  .wo{background:#fff;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;font-size:11.5px;}
+  .wo .wt{font-family:var(--display);text-align:center;font-weight:800;letter-spacing:3px;padding:8px;border-bottom:1.5px solid var(--ink);}
+  .wo .rw{display:grid;grid-template-columns:74px 1fr;border-bottom:1px solid #ece0c4;}
+  .wo .rw:last-child{border-bottom:0;}
+  .wo .lb{background:var(--yellow-wash);font-weight:700;padding:7px 9px;color:var(--ink);}
+  .wo .vl{padding:7px 9px;}
+  .wo .vl.mono{font-family:var(--mono);font-size:10.5px;word-break:break-all;}
+
+  /* admin mockup */
+  .adm{background:#fff;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;}
+  .adm .ah{display:grid;grid-template-columns:1.1fr 1.4fr .7fr .6fr;font-size:10.5px;color:var(--gray);font-weight:700;padding:10px 13px;border-bottom:1.5px solid var(--ink);letter-spacing:.02em;}
+  .adm .ar{display:grid;grid-template-columns:1.1fr 1.4fr .7fr .6fr;font-size:12px;padding:12px 13px;border-bottom:1px solid #f0e8d4;align-items:center;}
+  .adm .ar:last-child{border-bottom:0;}
+  .adm .nm{font-weight:700;}
+  .adm .sub{color:var(--gray);font-size:11px;}
+  .pill{font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px;border:1.5px solid var(--ink);}
+  .pill.ok{background:var(--yellow);color:var(--ink);}
+  .pill.wait{background:#fff;color:var(--gray);}
+
+  /* flow steps */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;text-align:left;}
+  @media(max-width:820px){.flow{grid-template-columns:1fr 1fr;}}
+  @media(max-width:520px){.flow{grid-template-columns:1fr;}}
+  .fstep{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:18px 18px 20px;position:relative;box-shadow:4px 5px 0 rgba(26,26,26,.12);}
+  .fstep .n{font-family:var(--display);font-size:14px;font-weight:800;color:var(--ink);background:var(--yellow);width:30px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;border:1.5px solid var(--ink);}
+  .fstep .k{font-family:var(--display);font-size:16px;font-weight:700;margin-bottom:6px;}
+  .fstep .d{font-size:13.5px;color:var(--gray);line-height:1.55;}
+
+  /* browser preview */
+  .browser{border-radius:16px;overflow:hidden;border:2px solid var(--ink);box-shadow:8px 10px 0 rgba(26,26,26,.14);background:#fff;margin-top:8px;}
+  .bchrome{height:40px;background:var(--yellow-wash);display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1.5px solid var(--ink);}
+  .bchrome .bd{width:11px;height:11px;border-radius:999px;background:var(--ink);}
+  .burl{margin-left:12px;font-size:12px;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:7px;padding:4px 14px;flex:1;max-width:340px;font-family:var(--mono);}
+  .bframe{width:100%;height:min(56vh,520px);border:0;display:block;background:#fffbec;}
+
+  /* timeline */
+  .tl{display:flex;flex-direction:column;gap:2px;margin-top:40px;text-align:left;max-width:760px;margin-left:auto;margin-right:auto;}
+  .tl .step{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:15px 4px;border-bottom:1px solid var(--line);align-items:baseline;}
+  @media(max-width:520px){.tl .step{grid-template-columns:104px 1fr;gap:12px;}}
+  .tl .when{font-family:var(--display);font-size:14.5px;font-weight:700;color:var(--gray);font-variant-numeric:tabular-nums;}
+  .tl .what{font-size:15.5px;color:var(--ink);font-weight:500;}
+  .tl .what small{display:block;color:var(--gray);font-size:13px;margin-top:2px;font-weight:400;}
+  .tl .step.mile{background:var(--yellow-wash);border:1.5px solid var(--ink);border-radius:12px;padding:15px 16px;margin:4px 0;}
+  .tl .step.mile .when{color:var(--ink);}
+  .tl .step.mile .what b{color:var(--ink);font-weight:800;}
+  .tl .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--yellow);background:var(--ink);border-radius:999px;padding:1px 10px;margin-left:8px;vertical-align:middle;}
+
+  /* 八週：雙目標時程 */
+  .tl2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3.4vw,44px);margin-top:34px;text-align:left;max-width:1020px;margin-left:auto;margin-right:auto;}
+  @media(max-width:760px){.tl2{grid-template-columns:1fr;gap:26px;}}
+  .tl2 .tl{margin-top:6px;max-width:100%;}
+  .tl2 .tl .step{grid-template-columns:104px 1fr;padding:12px 4px;}
+  .tl2 .tl .step.mile{padding:12px 14px;}
+  .tl-h{font-family:var(--display);font-size:15px;font-weight:800;padding-bottom:9px;border-bottom:2.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+  .tl-h small{font-weight:600;color:var(--gray);font-size:12px;white-space:nowrap;}
+
+  /* quote */
+  .qlist{margin-top:36px;text-align:left;max-width:680px;margin-left:auto;margin-right:auto;}
+  .qrow{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:13px 0;border-bottom:1px solid var(--line);}
+  .qrow .l{font-size:15.5px;font-weight:600;}
+  .qrow .l small{display:block;font-size:12.5px;color:var(--gray2);font-weight:400;margin-top:3px;line-height:1.5;}
+  .qrow .v{font-family:var(--display);font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .qsum{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;font-size:14px;color:var(--gray);}
+  .qsum .v{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-family:var(--display);}
+  .qtotal{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:16px 22px;background:var(--ink);color:#fff;border-radius:14px;box-shadow:5px 6px 0 rgba(26,26,26,.18);}
+  .qtotal .l{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:.5px;}
+  .qtotal .v{font-family:var(--display);font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--yellow);}
+  .qtotal .v small{font-size:16px;font-weight:600;opacity:.85;margin-right:4px;}
+  .qnote{font-size:13px;color:var(--gray);margin-top:16px;text-align:center;font-weight:500;}
+
+  /* before → after 對照 */
+  .cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(14px,2.6vw,32px);align-items:stretch;margin-top:42px;max-width:800px;margin-left:auto;margin-right:auto;}
+  @media(max-width:640px){.cmp{grid-template-columns:1fr;gap:12px;}}
+  .cmp .box{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:22px 20px;text-align:center;box-shadow:4px 5px 0 rgba(26,26,26,.12);display:flex;flex-direction:column;justify-content:center;}
+  .cmp .box.now{background:var(--yellow);}
+  .cmp .lb{font-size:12px;font-weight:700;color:var(--gray2);letter-spacing:.12em;margin-bottom:9px;}
+  .cmp .box.now .lb{color:var(--ink-soft);}
+  .cmp .big{font-family:var(--display);font-size:clamp(24px,3.6vw,36px);font-weight:800;line-height:1.12;}
+  .cmp .sm{font-size:13px;color:var(--gray);margin-top:7px;line-height:1.55;}
+  .cmp .box.now .sm{color:var(--ink-soft);}
+  .cmp .arrow{display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:var(--ink);}
+  @media(max-width:640px){.cmp .arrow{transform:rotate(90deg);padding:2px 0;}}
+
+  /* integrated website + product mockup */
+  .pchip{display:inline-flex;align-items:baseline;gap:9px;background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:10px 22px;font-family:var(--display);font-weight:800;font-size:17px;margin-top:6px;box-shadow:3px 4px 0 rgba(26,26,26,.16);}
+  .pchip small{font-weight:600;font-size:12.5px;color:var(--ink-soft);}
+  .pcard{background:#fff;border:2px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:8px 10px 0 rgba(26,26,26,.13);}
+  .pcard .pimg{height:104px;background:linear-gradient(135deg,#ffe680,#ffce00);display:flex;align-items:center;justify-content:center;font-size:36px;border-bottom:1.5px solid var(--ink);}
+  .pcard .pinfo{padding:12px 15px 4px;}
+  .pcard .pname{font-family:var(--display);font-weight:700;font-size:14.5px;}
+  .pcard .pprice{font-family:var(--display);font-weight:800;font-size:16px;margin-top:2px;}
+  .pcard .pbtns{display:flex;gap:9px;padding:11px 15px 15px;}
+  .pbtn{flex:1;text-align:center;font-size:12px;font-weight:700;padding:9px;border-radius:9px;border:1.5px solid var(--ink);}
+  .pbtn.cart{background:#fff;color:var(--ink);}
+  .pbtn.ai{background:var(--ink);color:var(--yellow);}
+  .pcard .pchat{border-top:1.5px solid var(--ink);padding:12px 15px 6px;background:#fffdf5;}
+
+  /* two-goal quote */
+  .qcols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(26px,4vw,52px);margin-top:30px;text-align:left;align-items:start;}
+  @media(max-width:760px){.qcols{grid-template-columns:1fr;gap:26px;}}
+  .qhead{font-family:var(--display);font-size:17px;font-weight:800;color:var(--ink);padding-bottom:12px;border-bottom:2.5px solid var(--ink);}
+  .qcols .qrow{padding:10px 0;}
+  .qcols .qrow .l{font-size:16px;font-weight:600;}
+  .qgrand{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:18px;padding:10px 18px;background:var(--ink);color:#fff;border-radius:12px;box-shadow:4px 5px 0 rgba(26,26,26,.16);}
+  .qgrand .l{font-family:var(--display);font-size:14px;font-weight:700;}
+  .qgrand .v{font-family:var(--display);font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--yellow);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .qgrand .v small{font-size:13px;font-weight:600;opacity:.85;margin-right:4px;}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);}
+  .reveal.in{opacity:1;transform:none;}
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-snap-type:none;scroll-behavior:auto;}
+    .reveal{opacity:1;transform:none;transition:none;}
+    .scrollhint .chev{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="pfill"></i></div>
+
+<header class="topbar">
+  <a class="brand" href="#s1"><span class="mk"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M37 8 L20 36 L32 36 L28 56 L46 30 L34 30 Z" fill="#ffce00"/></svg></span>美強光 AI 數位系統<span class="co">· 美強光廣告科技</span></a>
+  <nav class="links">
+    <a href="https://nina-navy.vercel.app" target="_blank" rel="noopener">客戶收稿頁</a>
+    <a href="https://nina-navy.vercel.app/admin" target="_blank" rel="noopener">管理後台</a>
+    <a href="https://laiquan.co" target="_blank" rel="noopener">laiquan.co</a>
+  </nav>
+</header>
+
+<nav class="nav" id="dots" aria-label="投影片導覽"></nav>
+
+<!-- 1 COVER -->
+<section class="slide punch" id="s1" data-label="封面">
+  <div class="inner">
+    <div class="eyebrow reveal">美強光廣告科技　·　系統提案</div>
+    <h1 class="reveal" style="transition-delay:.06s">美強光<br>AI 數位系統</h1>
+    <p class="lead reveal" style="transition-delay:.12s">把客戶反覆詢問、報價與收稿交給 AI，<br>把客戶樣貌、偏好與經驗留在公司。</p>
+    <p class="fine reveal" style="transition-delay:.2s">一套整合系統　·　兩大經營目標　·　八週完整交付　·　萊乾資訊 LaiQuan 承製</p>
+  </div>
+  <div class="scrollhint reveal" style="transition-delay:.3s">Scroll<span class="chev"></span></div>
+</section>
+
+<!-- 2 WHY -->
+<section class="slide alt" id="s2" data-label="為什麼">
+  <div class="inner">
+    <div class="eyebrow reveal">兩種看不見的成本</div>
+    <h2 class="reveal" style="transition-delay:.05s">時間花在來回溝通，<br>經驗留在人身上。</h2>
+    <p class="lead reveal" style="transition-delay:.12s">每天反覆回答規格、報價、檔名與進度，員工的時間被同樣的問題切碎；客戶偏好與處理經驗又多半記在資深員工腦中，一旦人員異動，老闆就得重新培訓、重新摸索、重新建立客戶關係。</p>
+  </div>
+</section>
+
+<!-- 3 TWO GOALS -->
+<section class="slide" id="s3" data-label="兩大目標">
+  <div class="inner wide">
+    <div class="eyebrow reveal">這套系統只為兩件事</div>
+    <h2 class="reveal" style="transition-delay:.05s">少溝通，更好交接。</h2>
+    <div class="grid g4 reveal" style="transition-delay:.12s">
+      <div class="cell"><div class="k">目標一 · 少問一次</div><div class="d">AI 在官網先回答商品、規格、價格與送件方式，減少電話與 LINE 的重複詢問。</div></div>
+      <div class="cell"><div class="k">目標一 · 少改一次</div><div class="d">系統即時檢查檔名與資料，當場引導客戶修正，避免員工來回追問。</div></div>
+      <div class="cell"><div class="k">目標二 · 資訊留下</div><div class="d">客戶樣貌、偏好、對話與歷史案件集中保存，不再散落在個人記憶裡。</div></div>
+      <div class="cell"><div class="k">目標二 · 新人接得住</div><div class="d">新人打開系統就知道客戶是誰、過去怎麼服務，大幅減少交接與培訓時間。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 SOLUTION -->
+<section class="slide punch" id="s4" data-label="解法">
+  <div class="inner">
+    <div class="eyebrow reveal">一套整合系統</div>
+    <h2 class="reveal" style="transition-delay:.05s">一個入口，<br>把兩種時間都省下來。</h2>
+    <p class="lead reveal" style="transition-delay:.12s">客戶從官網詢問、取得報價、上傳檔案到完成收稿，都由 AI 先處理；每次互動同時累積成客戶資料與服務經驗，讓員工少花時間溝通，也讓下一位接手的人有完整脈絡。</p>
+  </div>
+</section>
+
+<!-- 4b 24 小時 -->
+<section class="slide" id="s4b" data-label="目標一 · 減少溝通">
+  <div class="inner wide">
+    <div class="eyebrow reveal">目標一 · 減少客戶來回溝通時間</div>
+    <div class="stat reveal" style="transition-delay:.05s">24</div>
+    <div class="stat-cap reveal" style="transition-delay:.1s">小時 AI 接待、報價、引導送件與檔名檢查</div>
+    <div class="cmp reveal" style="transition-delay:.16s">
+      <div class="box">
+        <div class="lb">現在</div>
+        <div class="big">人工來回確認</div>
+        <div class="sm">詢問規格、重報價格、修改檔名<br>同一件事反覆電話與 LINE</div>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="box now">
+        <div class="lb">導入後</div>
+        <div class="big">AI 先問完整</div>
+        <div class="sm">客戶隨時得到答案與修正指引<br>員工只接手已確認的需求</div>
+      </div>
+    </div>
+    <p class="lead reveal" style="transition-delay:.22s;font-size:17px">不是只把收稿搬到線上，而是讓 AI 從第一個問題開始<b style="color:var(--ink)">把需求問清楚、把錯誤先修正</b>，真正減少客戶與員工的來回。</p>
+  </div>
+</section>
+
+<!-- 4c 知識留在公司 -->
+<section class="slide alt" id="s4c" data-label="知識留在公司">
+  <div class="inner wide">
+    <div class="eyebrow reveal">目標二 · 減輕交接與培訓時間</div>
+    <h2 class="reveal" style="transition-delay:.05s">AI 記住客戶，<br>經驗留在公司。</h2>
+    <div class="grid g4 reveal" style="transition-delay:.12s">
+      <div class="cell"><div class="k">記住客戶樣貌</div><div class="d">AI 持續整理客戶產業、常用商品、預算與下單習慣，形成可查詢的客戶輪廓。</div></div>
+      <div class="cell"><div class="k">記住服務偏好</div><div class="d">常用材質、尺寸、加工方式與溝通習慣，隨每次互動持續累積。</div></div>
+      <div class="cell"><div class="k">保留完整脈絡</div><div class="d">詢問、報價、改稿、收件與歷史工單集中保存，接手時不用重新問客戶。</div></div>
+      <div class="cell"><div class="k">降低離職風險</div><div class="d">資深員工離職，客戶經驗仍屬於公司；新人照著紀錄就能快速開始服務。</div></div>
+    </div>
+    <p class="fine reveal" style="transition-delay:.2s">客戶資料不只被保存，還會被整理成下一位員工看得懂、接得上的公司知識。</p>
+  </div>
+</section>
+
+<!-- 5 FEATURES -->
+<section class="slide alt" id="s5" data-label="核心功能">
+  <div class="inner wide">
+    <div class="eyebrow reveal">一套系統 · 六個核心能力</div>
+    <h2 class="reveal" style="transition-delay:.05s">從第一次詢問，<br>一路記到下一次下單。</h2>
+    <p class="lead reveal" style="transition-delay:.08s;font-size:16px;margin-top:14px">官網、AI 客服、智慧收稿、客戶記憶、工單與後台共用同一份資料，完整服務兩大目標。</p>
+    <div class="grid g3 reveal" style="transition-delay:.12s">
+      <div class="cell"><div class="num">01</div><div class="k">AI 客服</div><div class="d">依商品內容回答規格、用途與常見問題，24 小時先接住每一位客戶。</div></div>
+      <div class="cell"><div class="num">02</div><div class="k">AI 收稿</div><div class="d">客戶自助上傳，系統即時檢查檔名、指出錯誤並引導修正，格式正確才收件。</div></div>
+      <div class="cell"><div class="num">03</div><div class="k">AI 即時報價</div><div class="d">依商品、尺寸與才數快速估價，並依需求推薦合適材質，減少等待與反覆詢價。</div></div>
+      <div class="cell"><div class="num">04</div><div class="k">AI 客戶記憶</div><div class="d">整理每位客戶的樣貌、偏好、詢問與歷史案件，越互動越了解客戶。</div></div>
+      <div class="cell"><div class="num">05</div><div class="k">ERP 與自動工單</div><div class="d">串接商品主檔，依檔名拆解需求並產生可列印工單，避免人工重複輸入。</div></div>
+      <div class="cell"><div class="num">06</div><div class="k">公司知識後台</div><div class="d">多位員工共用完整客戶脈絡與工單紀錄，讓交接、培訓與後續追蹤都有依據。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 SPOTLIGHT A: AI 收稿 -->
+<section class="slide" id="s6" data-label="重點功能 · AI 收稿">
+  <div class="inner wide">
+    <div class="pv-wrap">
+      <div class="device reveal" aria-hidden="true">
+        <div class="dev-head"><span class="d"></span><span class="t">印刷檔收稿小幫手</span></div>
+        <div class="dev-body">
+          <div class="bub me">📄 海報設計.ai</div>
+          <div class="bub err">檔名格式需要調整：<br>「底線分段」應為 3 段（流水號＿客戶＿內容），目前是 1 段。請改好再拖進來 🙌</div>
+          <div class="bub me"><span class="fn">069871_{(月匯)百陽廣告}_(78)⋯pvc+霧-1CCPVC720N10M.ai</span></div>
+          <div class="bub ok">檔名格式正確 ✅ 收件中…<br>✅ 送件成功！已收到您的檔案，我們會盡快處理。</div>
+        </div>
+      </div>
+      <div class="pv-side">
+        <div class="eyebrow reveal">重點功能 · AI 收稿</div>
+        <h2 class="reveal" style="transition-delay:.05s;font-size:clamp(26px,3.4vw,40px)">讓 AI 把需求問完整，<br>再交給員工。</h2>
+        <ul class="why reveal" style="transition-delay:.1s">
+          <li>客戶可自行上傳多個印刷檔，不必等待人工接待</li>
+          <li>依貴公司命名規則即時檢查，缺哪段就指出哪段</li>
+          <li>AI 用清楚口吻引導客戶修正到正確為止</li>
+          <li>員工接到的是資料完整、格式正確、可直接處理的稿件</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 SPOTLIGHT B: 自動工單 -->
+<section class="slide alt" id="s7" data-label="重點功能 · 自動工單">
+  <div class="inner wide">
+    <div class="pv-wrap">
+      <div class="device reveal" aria-hidden="true">
+        <div class="dev-head"><span class="d"></span><span class="t">工單　CK1150722-0001</span></div>
+        <div class="dev-body">
+          <div class="wo">
+            <div class="wt">工　單</div>
+            <div class="rw"><div class="lb">工單編號</div><div class="vl mono">CK1150722-0001</div></div>
+            <div class="rw"><div class="lb">客戶名稱</div><div class="vl">(月匯)百陽廣告</div></div>
+            <div class="rw"><div class="lb">商品名稱</div><div class="vl">高遮PVC+霧　<span style="color:#9c9384">(CCPVC720N)</span></div></div>
+            <div class="rw"><div class="lb">成品尺寸</div><div class="vl">90*100CM</div></div>
+            <div class="rw"><div class="lb">材料規格</div><div class="vl mono">CCPVC720N10M</div></div>
+            <div class="rw"><div class="lb">加工項目</div><div class="vl">四邊切齊</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-side">
+        <div class="eyebrow reveal">重點功能 · ERP 與自動工單</div>
+        <h2 class="reveal" style="transition-delay:.05s;font-size:clamp(26px,3.4vw,40px)">把確認過的需求，<br>直接變成工單。</h2>
+        <ul class="why reveal" style="transition-delay:.1s">
+          <li>依檔名自動拆解流水號、客戶、尺寸、材質⋯</li>
+          <li>商品名稱自動查 ERP 主檔，帶出正確品名</li>
+          <li>工單自動編號，版面比照現行實體工單</li>
+          <li>免手抄、免重問，可線上檢視並直接 A4 列印</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 SPOTLIGHT C: 客戶記憶 -->
+<section class="slide" id="s8" data-label="重點功能 · 客戶記憶">
+  <div class="inner wide">
+    <div class="pv-wrap">
+      <div class="device reveal" aria-hidden="true">
+        <div class="dev-head"><span class="d"></span><span class="t">管理後台 · 收稿案件</span></div>
+        <div class="dev-body">
+          <div class="adm">
+            <div class="ah"><span>聯絡人</span><span>Email／手機</span><span>狀態</span><span>收件</span></div>
+            <div class="ar"><span class="nm">王小明</span><span class="sub">ming@example.com<br>0912-345-678</span><span><span class="pill ok">已收件</span></span><span>2 件</span></div>
+            <div class="ar"><span class="nm">陳美麗</span><span class="sub">meili@example.com<br>0955-123-456</span><span><span class="pill wait">洽談中</span></span><span>0 件</span></div>
+            <div class="ar"><span class="nm">林大衛</span><span class="sub">david@example.com<br>0933-888-222</span><span><span class="pill ok">已收件</span></span><span>1 件</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="pv-side">
+        <div class="eyebrow reveal">重點功能 · AI 客戶記憶</div>
+        <h2 class="reveal" style="transition-delay:.05s;font-size:clamp(26px,3.4vw,40px)">每位客戶的樣貌，<br>系統都記得。</h2>
+        <ul class="why reveal" style="transition-delay:.1s">
+          <li>集中整理客戶資料、產業、常用商品與服務偏好</li>
+          <li>詢問、報價、改稿、收件與工單保留完整脈絡</li>
+          <li>多位員工登入同一後台，看見相同的客戶資訊</li>
+          <li>人員異動時，新人不必重新摸索或重問客戶</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 FLOW -->
+<section class="slide tint" id="s9" data-label="運作流程">
+  <div class="inner wide">
+    <div class="eyebrow reveal">一套系統 · 一條資料流</div>
+    <h2 class="reveal" style="transition-delay:.05s">客戶走完流程，<br>公司留下知識。</h2>
+    <div class="flow reveal" style="transition-delay:.12s">
+      <div class="fstep"><div class="n">1</div><div class="k">AI 接待與報價</div><div class="d">客戶在官網詢問商品與規格，AI 即時回答、推薦並估價。</div></div>
+      <div class="fstep"><div class="n">2</div><div class="k">AI 引導收稿</div><div class="d">確認需求後引導上傳檔案，當場檢查檔名與必要資料。</div></div>
+      <div class="fstep"><div class="n">3</div><div class="k">自動建立工單</div><div class="d">正確稿件自動對應 ERP 商品並產生工單，現場直接處理。</div></div>
+      <div class="fstep"><div class="n">4</div><div class="k">累積客戶知識</div><div class="d">互動、偏好與案件回到同一位客戶名下，成為下次服務與交接依據。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 LIVE PREVIEW -->
+<section class="slide alt" id="s10" data-label="實機預覽">
+  <div class="inner wide">
+    <div class="eyebrow reveal">實機預覽</div>
+    <h2 class="reveal" style="transition-delay:.05s">現在就能看到，<br>溝通如何被縮短。</h2>
+    <div class="browser reveal" style="transition-delay:.12s">
+      <div class="bchrome"><span class="bd"></span><span class="bd"></span><span class="bd"></span><span class="burl">nina-navy.vercel.app</span></div>
+      <iframe class="bframe" src="https://nina-navy.vercel.app" loading="lazy" title="印刷檔收稿系統實機預覽"></iframe>
+    </div>
+    <div class="linkrow reveal" style="transition-delay:.16s">
+      <a class="cta" href="https://nina-navy.vercel.app" target="_blank" rel="noopener">開啟客戶收稿頁　›</a>
+      <a class="cta ghost" href="https://nina-navy.vercel.app/admin" target="_blank" rel="noopener">開啟管理後台　›</a>
+    </div>
+  </div>
+</section>
+
+<!-- 11 TIMELINE -->
+<section class="slide" id="s11" data-label="時間表">
+  <div class="inner wide">
+    <div class="eyebrow reveal">執行時間表</div>
+    <h2 class="reveal" style="transition-delay:.05s">八週，完成一套系統、<br>兩個目標。</h2>
+    <div class="tl2 reveal" style="transition-delay:.12s">
+      <div>
+        <div class="tl-h">目標一 · 溝通自動化 <small>第 1–4 週</small></div>
+        <div class="tl">
+          <div class="step"><span class="when">第 1 週</span><span class="what">溝通流程與資料盤點<small>整理常見問題、報價邏輯、檔名規則與 ERP 主檔</small></span></div>
+          <div class="step"><span class="when">第 2 週</span><span class="what">AI 官網與客服入口<small>商品架構、AI 問答、需求引導與會員入口</small></span></div>
+          <div class="step mile"><span class="when">第 2 週末</span><span class="what"><b>溝通流程原型</b><span class="tag">里程碑</span><small>確認客戶從詢問到送件的體驗</small></span></div>
+          <div class="step"><span class="when">第 3 週</span><span class="what">AI 報價與智慧收稿<small>即時估價、多檔上傳、檔名驗證與修正引導</small></span></div>
+          <div class="step"><span class="when">第 4 週</span><span class="what">ERP 串接與自動工單<small>商品對應、工單產生列印與管理後台</small></span></div>
+          <div class="step mile"><span class="when">第 4 週末</span><span class="what"><b>溝通自動化測試版</b><span class="tag">里程碑</span><small>供現場實際測試完整流程</small></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="tl-h">目標二 · 客戶知識資產化 <small>第 5–8 週</small></div>
+        <div class="tl">
+          <div class="step"><span class="when">第 5 週</span><span class="what">會員與客戶樣貌記憶<small>整合身份、偏好、常用商品與歷史互動</small></span></div>
+          <div class="step"><span class="when">第 6 週</span><span class="what">公司知識與交接後台<small>對話、報價、稿件、工單與服務脈絡集中呈現</small></span></div>
+          <div class="step mile"><span class="when">第 6 週末</span><span class="what"><b>客戶知識庫測試版</b><span class="tag">里程碑</span><small>可查詢客戶樣貌、偏好與完整服務脈絡</small></span></div>
+          <div class="step"><span class="when">第 7 週</span><span class="what">全系統整合與情境驗收<small>以詢問、收稿、回訪與員工交接情境完整測試</small></span></div>
+          <div class="step"><span class="when">第 8 週</span><span class="what">資料整理 · 權限設定 · 團隊培訓<small>正式資料導入、操作手冊與交接流程演練</small></span></div>
+          <div class="step mile"><span class="when">第 8 週末</span><span class="what"><b>美強光 AI 數位系統上線</b><span class="tag">里程碑</span><small>一套系統完整交付</small></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="fine reveal" style="transition-delay:.2s">＊實際起訖日以雙方簽約後確認為準，總期程約八週；所有功能整合在同一套系統中交付。</p>
+  </div>
+</section>
+
+<!-- 11b INTEGRATED SYSTEM -->
+<section class="slide tint" id="s11b" data-label="整合系統">
+  <div class="inner wide">
+    <div class="eyebrow reveal">美強光 AI 數位系統</div>
+    <h2 class="reveal" style="transition-delay:.05s">從第一次詢問開始，<br>AI 就在認識客戶。</h2>
+    <p class="lead reveal" style="transition-delay:.1s">官網不只是展示頁，而是整套系統的服務入口：AI 一邊回答、報價與收稿，一邊把客戶樣貌與服務經驗累積成公司的知識。</p>
+    <div class="pv-wrap" style="margin-top:40px">
+      <div class="pcard reveal" aria-hidden="true">
+        <div class="pimg">🖼️</div>
+        <div class="pinfo">
+          <div class="pname">高遮PVC+霧 · 大圖輸出</div>
+          <div class="pprice">NT$ 180 / 才</div>
+        </div>
+        <div class="pbtns">
+          <span class="pbtn cart">加入詢價</span>
+          <span class="pbtn ai">🤖 AI 客服</span>
+        </div>
+        <div class="pchat">
+          <div class="bub me" style="font-size:12px">這款貼室外會不會掉色？</div>
+          <div class="bub ok" style="font-size:12px">高遮PVC 抗 UV、防水，戶外可用 1–2 年 👍 需要我幫您估價嗎？</div>
+        </div>
+      </div>
+      <div class="pv-side">
+        <ul class="why reveal" style="transition-delay:.1s;margin-top:0">
+          <li><b>AI 客服</b>：每個商品都能即時解答規格、用途與常見問題，先把需求問清楚。</li>
+          <li><b>AI 即時報價</b>：依商品、尺寸與才數快速估價，客戶不必等員工逐筆回覆。</li>
+          <li><b>AI 收稿</b>：確認需求後直接引導送件、檢查檔名並建立工單，溝通不中斷。</li>
+          <li><b>AI 客戶記憶</b>：把偏好、對話與歷史案件留在公司，讓下一位員工能直接接手。</li>
+        </ul>
+        <span class="pchip reveal" style="transition-delay:.16s">✓ 同一套系統<small>從詢問一路連到交接</small></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 QUOTE -->
+<section class="slide" id="s12" data-label="報價">
+  <div class="inner wide">
+    <div class="eyebrow reveal">報價</div>
+    <h2 class="reveal" style="transition-delay:.05s">一套系統，<br>完成兩個目標。</h2>
+    <div class="qcols reveal" style="transition-delay:.12s">
+      <div>
+        <div class="qhead">目標一 · 減少溝通時間</div>
+        <div class="qrow"><span class="l">系統規劃與溝通流程分析</span></div>
+        <div class="qrow"><span class="l">AI 官網與商品服務入口</span></div>
+        <div class="qrow"><span class="l">AI 客服、報價與檔名驗證引擎</span></div>
+        <div class="qrow"><span class="l">AI 收稿、ERP 串接與自動工單</span></div>
+        <div class="qrow"><span class="l">整合管理後台</span></div>
+        <div class="qrow"><span class="l">雲端資料庫與檔案儲存建置</span></div>
+        <div class="qrow"><span class="l">部署上線與測試交付</span></div>
+      </div>
+      <div>
+        <div class="qhead">目標二 · 減輕交接與培訓</div>
+        <div class="qrow"><span class="l">會員系統與客戶身份整合</span></div>
+        <div class="qrow"><span class="l">AI 客戶樣貌與偏好記憶</span></div>
+        <div class="qrow"><span class="l">客戶對話與需求紀錄</span></div>
+        <div class="qrow"><span class="l">報價、稿件與工單知識庫</span></div>
+        <div class="qrow"><span class="l">歷史案件快速查詢</span></div>
+        <div class="qrow"><span class="l">客戶服務重點自動摘要</span></div>
+        <div class="qrow"><span class="l">智慧客戶追蹤與回訪提醒</span></div>
+      </div>
+    </div>
+    <div class="qgrand reveal" style="transition-delay:.18s">
+      <span class="l">美強光 AI 數位系統 · 未稅總計</span>
+      <span class="v"><small>NT$</small>165,000</span>
+    </div>
+    <p class="qnote reveal" style="transition-delay:.22s">訂金 50%　／　尾款 50%</p>
+  </div>
+</section>
+
+<!-- 13 CLOSING -->
+<section class="slide punch" id="s13" data-label="結尾">
+  <div class="inner">
+    <div class="eyebrow reveal">美強光 AI 數位系統</div>
+    <h1 class="reveal" style="transition-delay:.05s;font-size:clamp(30px,5.2vw,62px)">把溝通交給系統，<br>把客戶經驗留在公司。</h1>
+    <div class="linkrow reveal" style="transition-delay:.14s">
+      <a class="cta" href="https://nina-navy.vercel.app" target="_blank" rel="noopener">開啟實機預覽　›</a>
+      <a class="cta ghost" href="#s12">回看報價</a>
+    </div>
+    <p class="fine reveal" style="transition-delay:.24s">萊乾資訊　LaiQuan Tech　·　把好點子通電上線 ⚡</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var dotsWrap=document.getElementById('dots');
+  var pfill=document.getElementById('pfill');
+  var total=slides.length, active=0;
+
+  slides.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.type='button';
+    b.setAttribute('aria-label','前往：'+(s.dataset.label||('第 '+(i+1)+' 頁')));
+    b.innerHTML='<span class="lbl">'+(s.dataset.label||(i+1))+'</span>';
+    b.addEventListener('click',function(){ slides[i].scrollIntoView({behavior:'smooth'}); });
+    dotsWrap.appendChild(b);
+  });
+  var dots=[].slice.call(dotsWrap.children);
+
+  function setActive(i){
+    if(i===active) return;
+    active=i;
+    dots.forEach(function(d,j){ d.setAttribute('data-active', j===i?'true':'false'); });
+    if(pfill) pfill.style.width=((i+1)/total*100)+'%';
+  }
+  dots[0].setAttribute('data-active','true');
+  if(pfill) pfill.style.width=(1/total*100)+'%';
+
+  if('IntersectionObserver' in window){
+    var actObs=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting && e.intersectionRatio>=0.55){ setActive(slides.indexOf(e.target)); }
+      });
+    },{threshold:[0.55]});
+    slides.forEach(function(s){ actObs.observe(s); });
+
+    var revObs=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting) e.target.classList.add('in');
+        else e.target.classList.remove('in');
+      });
+    },{threshold:0.18});
+    document.querySelectorAll('.reveal').forEach(function(r){ revObs.observe(r); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(r){ r.classList.add('in'); });
+  }
+
+  window.addEventListener('keydown',function(ev){
+    var k=ev.key;
+    if(k==='ArrowDown'||k==='PageDown'||k===' '||k==='Spacebar'){ ev.preventDefault(); if(active<total-1) slides[active+1].scrollIntoView({behavior:'smooth'}); }
+    else if(k==='ArrowUp'||k==='PageUp'){ ev.preventDefault(); if(active>0) slides[active-1].scrollIntoView({behavior:'smooth'}); }
+    else if(k==='Home'){ ev.preventDefault(); slides[0].scrollIntoView({behavior:'smooth'}); }
+    else if(k==='End'){ ev.preventDefault(); slides[total-1].scrollIntoView({behavior:'smooth'}); }
+  });
+})();
+</script>
+</body>
+</html>
